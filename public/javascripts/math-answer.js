@@ -318,12 +318,24 @@ exports.connectMathAnswer = function(result, answer) {
                 }
               }
 	    } catch (err) {
+	      var answerTex = result.attr('data-answer-tex');
 	      try {
+		// math-expressions' MathML reader turns \sqrt[n]{x} into
+		// \sqrt[n]{n} (it reads the index twice), so send nth
+		// roots down the TeX route below instead.
+		if (answerTex && (correctAnswerText.indexOf('<mroot') >= 0))
+		    throw new Error('nth root: use the TeX source');
 		correctAnswer = Expression.fromMml(correctAnswerText);
 	      } catch (err) {
-		console.log(correctAnswerText);
-		console.log( "Instructor error in \\answer: " + err );
-		correctAnswer = Expression.fromText( "sqrt(-1)" );
+		try {
+		    // The MathML route failed (for example y' or a
+		    // literal *), so read the author's TeX directly.
+		    correctAnswer = Expression.fromLatex(answerTex);
+		} catch (texErr) {
+		    console.log(correctAnswerText);
+		    console.log( "Instructor error in \\answer: " + err );
+		    correctAnswer = Expression.fromText( "sqrt(-1)" );
+		}
 	      }
 	    }
 	}

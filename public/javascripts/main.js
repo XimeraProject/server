@@ -352,7 +352,14 @@ MathJax.Hub.Register.StartupHook("TeX Jax Ready",function () {
 		// gotten the raw string passed to \answer, but by using
 		// ParseArg, we can invoke \newcommand's from inside an
 		// \answer.
-		answer = this.ParseArg(name);
+		//
+		// We do both: this is exactly what ParseArg does, but we
+		// also keep the raw TeX so that math-answer.js can fall
+		// back to it when math-expressions cannot read the MathML
+		// (primes such as y', a literal *, or \sqrt[n]{...}).
+		var answerTex = this.GetArgument(name);
+		answer = TEX.Parse(answerTex, this.stack.env).mml();
+		input.setAttribute("data-answer-tex", answerTex);
 	    }
 
 	    // Attempt to change size if we have a short answer
