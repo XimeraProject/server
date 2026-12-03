@@ -8,3 +8,9 @@
     padding: 6pt;
     max-width: 100%;
 }
+
+// Scroll when the math is larger than the editor, instead of
+// spilling out of the window
+#guppy {
+    overflow: auto;
+}
