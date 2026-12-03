@@ -58,6 +58,30 @@ $(function() {
 	    }
 	});
 
+	// Guppy redraws the editor after every change.  When the math is
+	// larger than the editor, scroll to keep the cursor in view.
+	if (window.MutationObserver) {
+	    new MutationObserver( function() {
+		var editor = document.getElementById("guppy");
+		var cursor = $(editor).find('.katex-html .main_cursor').get(0);
+		if (!cursor) return;
+
+		var margin = 20;
+		var inside = editor.getBoundingClientRect();
+		var at = cursor.getBoundingClientRect();
+
+		if (at.right > inside.right - margin)
+		    editor.scrollLeft += at.right - inside.right + margin;
+		else if (at.left < inside.left + margin)
+		    editor.scrollLeft -= inside.left + margin - at.left;
+
+		if (at.bottom > inside.bottom - margin)
+		    editor.scrollTop += at.bottom - inside.bottom + margin;
+		else if (at.top < inside.top + margin)
+		    editor.scrollTop -= inside.top + margin - at.top;
+	    }).observe( document.getElementById("guppy"), { childList: true } );
+	}
+
 	function symbolizer( id, sym ) {
 	    $('#guppy-' + id).mousedown( function(event) {
 		guppyDiv.engine.insert_symbol(sym);
