@@ -14,3 +14,10 @@
 #guppy {
     overflow: auto;
 }
+
+// Wrap the palette, so that all of its buttons can be reached on a
+// narrow screen
+#guppymathModal .btn-toolbar {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+}
