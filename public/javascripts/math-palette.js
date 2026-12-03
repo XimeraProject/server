@@ -78,6 +78,7 @@ $(function() {
 	symbolizer( 'theta', 'theta' );
 	symbolizer( 'phi', 'phi' );
 	symbolizer( 'rho', 'rho' );
+	symbolizer( 'infinity', 'infinity' );
 	
 	symbolizer( 'sqrt', 'sqrt' );
 	symbolizer( 'root', 'root' );
