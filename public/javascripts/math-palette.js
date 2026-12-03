@@ -8,6 +8,15 @@ var guppySyntax = require('./guppy-syntax');
 var guppyDiv = undefined;
 var callback = undefined;
 
+// Show a message for humans, with the technical details in a tooltip
+function showError( message, details ) {
+    $('#guppy-error').text(message).attr('title', details ? details.toString() : null);
+}
+
+function clearError() {
+    showError('');
+}
+
 // What is in the editor right now, as an Expression
 function editorContents() {
     return Expression.fromLatex( guppySyntax.toLatex( guppyDiv.engine.get_content('latex') ) );
@@ -24,14 +33,26 @@ $(function() {
 		"buttons": []
 	    },
 	    "events":{
+		'change': clearError,
 		'done': function(event) {
+		    if (guppyDiv.engine.doc.is_blank()) {
+			showError( 'There is nothing to save yet.  Enter an expression, or choose Cancel.' );
+			return;
+		    }
+
 		    try {
 			var output = editorContents().toString();
+
+			// Newer versions of math-expressions do not throw
+			// on an empty box, but parse it as a blank
+			if (String(output).indexOf('\uFF3F') != -1)
+			    throw new Error( 'There is an empty box in ' + output );
+
 			$('#guppymathModal').modal('hide');
 
 			callback( null, output );
 		    } catch (err) {
-			$('#guppy-error').text(err);
+			showError( 'Sorry, this expression could not be read.  Check that nothing is missing or left empty, such as a denominator, an exponent, or the inside of parentheses.', err );
 		    }
 		}
 	    }
@@ -94,6 +115,7 @@ $(function() {
 
 module.exports.launch = function( text, f ) {
     callback = f;
+    clearError();
 
     try {
 	if (text.match(/^ *$/)) {
@@ -109,7 +131,7 @@ module.exports.launch = function( text, f ) {
 	}
     } catch (err) {
 	guppyDiv.engine.set_content('<m><e></e></m>');	
-	//$('#guppy-error').text(err);
+	showError( 'What you typed could not be shown in the editor, so the editor is empty.  Choose Cancel to keep what you typed.', err );
     }
     
     $('#guppymathModal').modal('show');
