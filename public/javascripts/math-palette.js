@@ -85,7 +85,7 @@ $(function() {
 	stringizer( 'times', '*' );
 	stringizer( 'plus', '+' );
 	stringizer( 'minus', '-' );
-	symbolizer( 'slash', 'slash' );
+	symbolizer( 'slash', 'frac' );
 	symbolizer( 'paren', 'paren' );
 	symbolizer( 'abs', 'abs' );
 	symbolizer( 'exp', 'exp' );
