@@ -10,12 +10,17 @@ var popover = require('./popover');
 var Javascript = require('./javascript');
 var palette = require('./math-palette');
 
+// Phone keyboards capitalize the first letter and "correct" what is
+// typed, but answers are case-sensitive: Sin(x) is S*i*n*x and X is
+// not x.  So ask the keyboard to leave the input alone.
+var keyboardAttributes = 'autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"';
+
 // I comment these out to make sure that the input box is rounded, but this breaks the display of the statistics
-var buttonlessTemplate = '<input class="form-control" type="text"/>';
+var buttonlessTemplate = '<input class="form-control" type="text" ' + keyboardAttributes + '/>';
 
 // add labels for screenreader
 var template = '<div class="input-group">' +
-   	'<input class="form-control" aria-label="answer" type="text"/>' +
+   	'<input class="form-control" aria-label="answer" type="text" ' + keyboardAttributes + '/>' +
         '<span class="input-group-btn">' +
 	'<button class="px-0 btn btn-success btn-ximera-correct" data-toggle="tooltip" data-placement="top" title="Correct answer!" style="display: none; z-index: 1;" aria-label="correct answer" aria-live="assertive">' +
 	'<i class="fa fa-fw fa-check"/>' +
