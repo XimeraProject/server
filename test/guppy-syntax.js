@@ -161,6 +161,28 @@ describe('guppy-syntax', function () {
     });
 
     describe('toLatex', function () {
+	it('should separate a symbol from the letters after it', function () {
+	    assert.equal( guppySyntax.toLatex('\\pix'), '\\pi x' );
+	    assert.equal( guppySyntax.toLatex('2\\pir'), '2\\pi r' );
+	    assert.equal( guppySyntax.toLatex('\\thetax+\\inftyy'), '\\theta x+\\infty y' );
+	    assert.equal( guppySyntax.toLatex('\\pii'), '\\pi i' );
+	    assert.equal( guppySyntax.toLatex('\\Omegat'), '\\Omega t' );
+	});
+
+	it('should leave real commands alone', function () {
+	    [ '\\pi', '\\sin', '\\sqrt', '\\theta', '\\infty', '\\ln', '\\arcsin', '\\left', '\\right', '\\frac',
+	      '\\psi', '\\phi', '\\eta', '\\epsilon', '\\tan', '\\sec', '\\log', '\\cos', '\\cot', '\\csc',
+	      '\\arccos', '\\arctan', '\\Pi', '\\Phi', '\\Psi' ].forEach( function(command) {
+		  assert.equal( guppySyntax.toLatex(command), command );
+		  assert.equal( guppySyntax.toLatex(command + '\\left(x\\right)'), command + '\\left(x\\right)' );
+		  assert.equal( guppySyntax.toLatex(command + '{x}'), command + '{x}' );
+		  assert.equal( guppySyntax.toLatex(command + ' x'), command + ' x' );
+	      });
+	    assert.equal( guppySyntax.toLatex('\\pi\\theta'), '\\pi\\theta' );
+	    assert.equal( guppySyntax.toLatex('\\sin\\left(\\pi\\right)'), '\\sin\\left(\\pi\\right)' );
+	    assert.equal( guppySyntax.toLatex('\\left|x\\right|'), '\\left|x\\right|' );
+	});
+
 	it('should replace \\dfrac and \\cdot', function () {
 	    assert.equal( guppySyntax.toLatex('\\dfrac{1}{2}\\cdotx'), '\\frac{1}{2} x' );
 	    assert.equal( guppySyntax.toLatex('2\\cdot\\pi\\cdotx'), '2 \\pi x' );
@@ -191,6 +213,11 @@ describe('guppy-syntax', function () {
 	    var latex = render( guppySyntax.fromTree( Expression.fromText('n*x^(n-1)').tree ) );
 	    assert.equal( latex, 'n\\cdot{x}^{n-1}' );
 	    assert.equal( roundTrip('n*x^(n-1)').toString(), Expression.fromText('n x^(n-1)').toString() );
+	});
+
+	it('should read \\pi followed by a letter (#568)', function () {
+	    assert.throws( function() { Expression.fromLatex('\\pix'); } );
+	    assert.ok( Expression.fromLatex( guppySyntax.toLatex('\\pix') ).equals( Expression.fromText('pi*x') ) );
 	});
     });
 });

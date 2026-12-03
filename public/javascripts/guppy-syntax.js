@@ -175,8 +175,13 @@ exports.fromTree = convert;
 // From the LaTeX that Guppy produces to LaTeX that math-expressions
 // will parse.
 
+// Guppy does not put a space after a command, so that pi times x is
+// \pix, which is not a command.
+var symbolCommands = new RegExp( '\\\\(' + greekLetters.concat(['infty']).join('|') + ')(?=[a-zA-Z])', 'g' );
+
 exports.toLatex = function( latex ) {
     return latex
 	.replace(/\\dfrac/g,'\\frac')
-	.replace(/\\cdot/g, ' ');
+	.replace(/\\cdot/g, ' ')
+	.replace(symbolCommands, '\\$1 ');
 };
