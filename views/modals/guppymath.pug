@@ -24,6 +24,8 @@
           .btn-group.mr-2(role="group",aria-label="Delimiters")
             button.btn.btn-secondary#guppy-paren(type="button") (&nbsp;)
             button.btn.btn-secondary#guppy-abs(type="button") |&nbsp;|
+          .btn-group.mr-2(role="group",aria-label="Infinity")
+            button.btn.btn-secondary#guppy-infinity(type="button") &infin;
         .btn-toolbar.mb-2(role="math palette",aria-label="Palette of mathematical symbols")
           .btn-group.mr-2(role="group",aria-label="trig functions")
             button.btn.btn-secondary#guppy-sin(type="button") sin
@@ -38,7 +40,7 @@
             button.btn.btn-secondary#guppy-ln(type="button") ln
             button.btn.btn-secondary#guppy-log(type="button") log
         div#guppy(style="width:100%;height:100pt;")
-        div#guppy-error
+        div.text-danger#guppy-error(role="alert")
       .modal-footer
         button.btn.btn-danger(type="button",data-dismiss="modal")
           | <i class="fa fa-times"></i>&nbsp;Cancel
