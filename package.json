@@ -63,7 +63,7 @@
     "jquery.transit": "^0.9.12",
     "jsondiffpatch": "^0.2.5",
     "markdown": "0.5.0",
-    "math-expressions": "^2.0.0-alpha1",
+    "math-expressions": "2.0.0-alpha1",
     "mathjax": "^2.7.4",
     "method-override": "^2.3.10",
     "mocha": "^3.5.3",
