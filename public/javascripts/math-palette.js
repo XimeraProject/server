@@ -4,8 +4,14 @@ var $ = require('jquery');
 var Guppy = require('guppy-dev/src/guppy.js');
 
 var Expression = require('math-expressions');
+var guppySyntax = require('./guppy-syntax');
 var guppyDiv = undefined;
 var callback = undefined;
+
+// What is in the editor right now, as an Expression
+function editorContents() {
+    return Expression.fromLatex( guppySyntax.toLatex( guppyDiv.engine.get_content('latex') ) );
+}
 
 $(function() {
     if ($("#guppy").length > 0) {
@@ -19,12 +25,8 @@ $(function() {
 	    },
 	    "events":{
 		'done': function(event) {
-		    var input = guppyDiv.engine.get_content('latex');
 		    try {
-			var output = Expression.fromLatex( input
-							   .replace(/\\dfrac/g,'\\frac')
-							   .replace(/\\cdot/g, ' ')
-							 ).toString();
+			var output = editorContents().toString();
 			$('#guppymathModal').modal('hide');
 
 			callback( null, output );
@@ -98,7 +100,12 @@ module.exports.launch = function( text, f ) {
 	    guppyDiv.engine.set_content('<m><e></e></m>');
 	} else {
 	    var expression = Expression.fromText( text );
-	    guppyDiv.engine.set_content(expression.toXML());
+	    guppyDiv.engine.import_ast( guppySyntax.fromTree( expression.tree ) );
+
+	    // An empty editor is better than one that silently shows
+	    // something other than what was typed
+	    if (! editorContents().equals( expression ))
+		throw new Error( 'The editor does not show ' + text );
 	}
     } catch (err) {
 	guppyDiv.engine.set_content('<m><e></e></m>');	
